@@ -1,0 +1,61 @@
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(20, 25, 45, 0.86), rgba(10, 13, 27, 0.72));
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.eyebrow {
+  color: var(--color-brand-cyan);
+  font-size: clamp(0.7rem, 0.68vw, 0.9rem);
+  font-weight: 500;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.3rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--color-text-secondary);
+  font-size: clamp(0.72rem, 0.72vw, 0.92rem);
+  font-weight: 500;
+
+  &__dot {
+    width: 0.55rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-success);
+    box-shadow: 0 0 0 5px rgba(75, 212, 154, 0.1);
+  }
+}
+
+.metric-label {
+  color: var(--color-text-muted);
+  font-size: clamp(0.7rem, 0.72vw, 0.92rem);
+  font-weight: 500;
+}
+
+.metric-value {
+  color: var(--color-text-primary);
+  font-size: clamp(1.35rem, 1.9vw, 2.1rem);
+  font-weight: 600;
+}
+
+.page-title {
+  font-size: clamp(2.7rem, 5.6vw, 6.2rem);
+  line-height: 0.92;
+  font-weight: 600;
+}
+
+.page-subtitle {
+  max-width: 46rem;
+  color: var(--color-text-secondary);
+  font-size: clamp(1rem, 1.15vw, 1.4rem);
+  line-height: 1.5;
+}

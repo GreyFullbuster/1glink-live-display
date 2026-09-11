@@ -1,0 +1,114 @@
+<main class="tv-page weather-page" [class.weather-page--day]="weather()?.isDay">
+  <header class="tv-header">
+    <div class="tv-brand">
+      <img
+        class="tv-brand__logo"
+        src="https://1glink.com/assets/imgs/webp/logo-1glink.webp"
+        alt="1G-Link"
+      />
+      <span class="tv-brand__divider" aria-hidden="true"></span>
+      <span class="tv-brand__label">Live display</span>
+    </div>
+
+    <div class="tv-header-meta">
+      <span class="status-pill">
+        <span class="status-pill__dot" aria-hidden="true"></span>
+        Météo en direct
+      </span>
+      <time class="header-clock">{{ now() | date: 'HH:mm' }}</time>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <section class="weather-loading panel" aria-live="polite">
+      <div class="weather-loading__orb"></div>
+      <p>Connexion à la météo de Bezons…</p>
+    </section>
+  } @else if (error()) {
+    <section class="weather-loading panel" aria-live="polite">
+      <p class="eyebrow">Service temporairement indisponible</p>
+      <h1>Impossible de récupérer la météo.</h1>
+      <p>La page réessaiera automatiquement dans quelques minutes.</p>
+    </section>
+  } @else if (weather(); as weather) {
+    <section class="weather-layout">
+      <article class="weather-hero panel">
+        <div class="weather-hero__intro">
+          <p class="eyebrow">Bezons · Val-d’Oise</p>
+          <h1 class="weather-hero__city">Bonjour Bezons</h1>
+          <p class="weather-hero__condition">{{ weather.condition }}</p>
+        </div>
+
+        <div class="weather-hero__current">
+          <div class="weather-symbol" aria-hidden="true">
+            <span>{{ weather.icon }}</span>
+          </div>
+
+          <div class="weather-temperature">
+            <div class="weather-temperature__value">
+              {{ weather.temperature | number: '1.0-0' }}<sup>°</sup>
+            </div>
+            <div class="weather-temperature__meta">
+              <span>Ressenti {{ weather.apparentTemperature | number: '1.0-0' }}°</span>
+              <span>Max {{ weather.max | number: '1.0-0' }}° · Min {{ weather.min | number: '1.0-0' }}°</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="weather-hero__footer">
+          <span>Dernière mise à jour {{ weather.updatedAt | date: 'HH:mm' }}</span>
+          <span>{{ now() | date: 'EEEE d MMMM' }}</span>
+        </div>
+      </article>
+
+      <div class="weather-side">
+        <section class="weather-metrics">
+          <article class="metric-card panel">
+            <span class="metric-label">Humidité</span>
+            <strong class="metric-value">{{ weather.humidity }}%</strong>
+            <span class="metric-card__note">dans l’air</span>
+          </article>
+
+          <article class="metric-card panel">
+            <span class="metric-label">Vent</span>
+            <strong class="metric-value">{{ weather.windSpeed | number: '1.0-0' }} km/h</strong>
+            <span class="metric-card__note">direction {{ weather.windDirection }}</span>
+          </article>
+
+          <article class="metric-card panel">
+            <span class="metric-label">Pluie</span>
+            <strong class="metric-value">{{ weather.rainProbabilityMax }}%</strong>
+            <span class="metric-card__note">risque max aujourd’hui</span>
+          </article>
+
+          <article class="metric-card panel">
+            <span class="metric-label">Soleil</span>
+            <strong class="metric-value">{{ weather.sunrise | date: 'HH:mm' }}</strong>
+            <span class="metric-card__note">coucher {{ weather.sunset | date: 'HH:mm' }}</span>
+          </article>
+        </section>
+
+        <section class="hourly panel" aria-labelledby="hourly-title">
+          <div class="hourly__heading">
+            <div>
+              <p class="eyebrow">Prochaines heures</p>
+              <h2 id="hourly-title">La suite de la journée</h2>
+            </div>
+            <span class="hourly__hint">Actualisation automatique</span>
+          </div>
+
+          <div class="hourly__rail">
+            @for (hour of weather.hourly; track hour.time) {
+              <article class="hour-card">
+                <time>{{ hour.time | date: 'HH:mm' }}</time>
+                <span class="hour-card__icon" aria-hidden="true">{{ hour.icon }}</span>
+                <strong>{{ hour.temperature | number: '1.0-0' }}°</strong>
+                <span class="hour-card__rain">{{ hour.rainProbability }}%</span>
+              </article>
+            }
+          </div>
+        </section>
+      </div>
+    </section>
+  }
+</main>

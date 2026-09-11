@@ -1,0 +1,55 @@
+<main class="tv-page news-page">
+  <header class="tv-header">
+    <div class="tv-brand">
+      <img class="tv-brand__logo" src="https://1glink.com/assets/imgs/webp/logo-1glink.webp" alt="1G-Link" />
+      <span class="tv-brand__divider" aria-hidden="true"></span>
+      <span class="tv-brand__label">Digi-news</span>
+    </div>
+
+    <span class="status-pill">
+      <span class="status-pill__dot" aria-hidden="true"></span>
+      Veille digitale
+    </span>
+  </header>
+
+  <section class="news-layout">
+    <article class="news-lead panel">
+      <div class="news-lead__top">
+        <span class="eyebrow">À la une</span>
+        <span class="news-lead__badge">Digi News</span>
+      </div>
+
+      <div class="news-lead__content">
+        <p class="news-lead__kicker">IA · Digital · Produit</p>
+        <h1>Une page de veille éditoriale pensée pour l’écran, pas pour le scroll.</h1>
+        <p>
+          Branche plus tard la source métier retenue. Le gabarit est déjà prêt pour une actualité forte, trois brèves et un bandeau défilant.
+        </p>
+      </div>
+
+      <div class="news-lead__footer">
+        <span>Source à connecter</span>
+        <span>Lecture 20 s</span>
+      </div>
+    </article>
+
+    <aside class="news-briefs">
+      @for (brief of briefs; track brief.title; let index = $index) {
+        <article class="news-brief panel">
+          <div class="news-brief__number">0{{ index + 1 }}</div>
+          <div>
+            <span class="eyebrow">{{ brief.category }}</span>
+            <h2>{{ brief.title }}</h2>
+          </div>
+        </article>
+      }
+    </aside>
+  </section>
+
+  <div class="news-ticker panel" aria-label="Bandeau d'actualités">
+    <span class="news-ticker__label">En bref</span>
+    <div class="news-ticker__track">
+      <span>Flux RSS</span><i></i><span>LinkedIn</span><i></i><span>Actualités internes</span><i></i><span>Veille IA</span><i></i><span>Événements 1G-Link</span>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,43 @@
+<main class="tv-page social-page">
+  <header class="tv-header">
+    <div class="tv-brand">
+      <img class="tv-brand__logo" src="https://1glink.com/assets/imgs/webp/logo-1glink.webp" alt="1G-Link" />
+      <span class="tv-brand__divider" aria-hidden="true"></span>
+      <span class="tv-brand__label">Social wall</span>
+    </div>
+
+    <span class="status-pill">
+      <span class="status-pill__dot" aria-hidden="true"></span>
+      LinkedIn / 1G-Life
+    </span>
+  </header>
+
+  <section class="social-intro">
+    <div>
+      <p class="eyebrow">Connecting idea to value</p>
+      <h1 class="page-title">1G-Link<br />en mouvement.</h1>
+    </div>
+    <p class="page-subtitle">
+      Un écran social pensé pour faire remonter les publications, les moments d’équipe et les actualités de la marque sans transformer la TV en mur de texte.
+    </p>
+  </section>
+
+  <section class="social-grid">
+    @for (post of posts; track post.title; let index = $index) {
+      <article class="social-card panel" [class.social-card--featured]="index === 0">
+        <div class="social-card__topline">
+          <span class="eyebrow">{{ post.tag }}</span>
+          <span class="social-card__index">0{{ index + 1 }}</span>
+        </div>
+        <div class="social-card__content">
+          <h2>{{ post.title }}</h2>
+          <p>{{ post.excerpt }}</p>
+        </div>
+        <div class="social-card__footer">
+          <span>{{ post.meta }}</span>
+          <span aria-hidden="true">↗</span>
+        </div>
+      </article>
+    }
+  </section>
+</main>
