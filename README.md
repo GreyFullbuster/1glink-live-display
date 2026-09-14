@@ -7,6 +7,7 @@ Starter source-only pour un projet Angular standalone récent (Angular 17+ et tr
 - `/meteo` : page météo de Bezons fonctionnelle avec Open-Meteo, refresh toutes les 10 minutes.
 - `/social` : layout finalisé pour un futur flux LinkedIn / 1G-Life.
 - `/digi-news` : actualités françaises issues du flux officiel Service-Public, actualisées toutes les 15 minutes.
+- `/transport` : prochains passages du T2 à Pont de Bezons et perturbations actives de la ligne.
 
 ## Installation dans un projet Angular existant
 
@@ -36,6 +37,12 @@ Open-Meteo ne nécessite pas de clé API pour cet usage. Les coordonnées utilis
 ## Actualités Digi-news
 
 La page consomme le flux RSS officiel de Service-Public via l'API JSON de `rss2json.com`. Aucune clé n'est nécessaire. La source reste indiquée dans l'interface, conformément aux conditions de rediffusion du portail Service-Public.
+
+## Transport T2
+
+La page `/transport` utilise les API PRIM d'Île-de-France Mobilités par l'intermédiaire de la fonction serveur `api/transport.js`. Ajoutez la variable d'environnement `IDFM_API_KEY` dans Vercel (Production, Preview et Development), puis redéployez le projet. La clé reste côté serveur et n'est jamais incluse dans l'application Angular.
+
+Les horaires et l'état de la ligne sont rafraîchis toutes les 5 minutes afin de rester sous le quota gratuit de PRIM.
 
 ## Direction artistique
 

@@ -16,6 +16,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/digi-news/digi-news-page.component').then((m) => m.DigiNewsPageComponent),
   },
+  {
+    path: 'transport',
+    loadComponent: () =>
+      import('./pages/transport/transport-page.component').then((m) => m.TransportPageComponent),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'meteo' },
   { path: '**', redirectTo: 'meteo' },
 ];
