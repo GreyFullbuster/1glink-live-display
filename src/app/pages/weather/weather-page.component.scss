@@ -24,6 +24,8 @@
   overflow: hidden;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   gap: clamp(0.7rem, 1.5vh, 0.95rem);
+  border: 0;
+  border-radius: 0;
   background:
     linear-gradient(135deg, rgba(17, 22, 42, 0.96), rgba(8, 11, 24, 0.94));
 

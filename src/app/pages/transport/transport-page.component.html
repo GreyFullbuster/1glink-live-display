@@ -10,10 +10,10 @@
           <h1>Prochains départs</h1>
         </div>
       </div>
-      <div class="transport-header__clock">
+      <!-- <div class="transport-header__clock">
         <strong>{{ now() | date: 'HH:mm' }}</strong>
         <span>Temps réel</span>
-      </div>
+      </div> -->
     </header>
 
     @if (loading()) {
@@ -100,7 +100,10 @@
                   <div class="incident-group">
                     @for (incident of transport.incidents; track incident.id) {
                       <article class="incident-card" [attr.data-severity]="incident.severity">
-                        <strong>{{ incident.title }}</strong>
+                        <div class="incident-card__heading">
+                          <span class="incident-card__line">{{ incident.line }}</span>
+                          <strong>{{ incident.title }}</strong>
+                        </div>
                         <p>{{ incident.message }}</p>
                       </article>
                     }
@@ -109,7 +112,10 @@
                     <div class="incident-group" aria-hidden="true">
                       @for (incident of transport.incidents; track incident.id) {
                         <article class="incident-card" [attr.data-severity]="incident.severity">
-                          <strong>{{ incident.title }}</strong>
+                          <div class="incident-card__heading">
+                            <span class="incident-card__line">{{ incident.line }}</span>
+                            <strong>{{ incident.title }}</strong>
+                          </div>
                           <p>{{ incident.message }}</p>
                         </article>
                       }
@@ -123,7 +129,7 @@
 
         <footer class="transport-footer">
           <span>Mis à jour à {{ transport.updatedAt | date: 'HH:mm' }}</span>
-          <span>Source · Île-de-France Mobilités</span>
+          <span>{{ transport.demo ? 'Aperçu local · données de démonstration' : 'Source · Île-de-France Mobilités' }}</span>
         </footer>
       }
     }

@@ -114,6 +114,7 @@ function parseIncidents(payload) {
   const disruptions = payload?.disruptions ?? [];
 
   return disruptions
+    .filter((disruption) => isT2Disruption(disruption))
     .filter((disruption) => isActive(disruption?.application_periods, now))
     .map((disruption, index) => {
       const message = disruption?.messages?.find((item) => item?.text)?.text;
@@ -121,12 +122,17 @@ function parseIncidents(payload) {
 
       return {
         id: disruption?.id ?? `incident-${index}`,
+        line: 'T2',
         title: cleanText(disruption?.cause || disruption?.severity?.name || 'Perturbation sur le T2'),
         message: cleanText(message || disruption?.category || 'Consultez les annonces en station.'),
         severity: severityFromEffect(effect),
       };
     })
     .filter((incident) => incident.message);
+}
+
+function isT2Disruption(disruption) {
+  return JSON.stringify(disruption?.impacted_objects ?? []).includes(T2_NAVITIA_LINE);
 }
 
 function isActive(periods, now) {
