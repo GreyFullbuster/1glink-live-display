@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, switchMap, timer } from 'rxjs';
+import { NewsArticle, NewsService } from '../../core/news.service';
 
 @Component({
   selector: 'app-digi-news-page',
@@ -8,9 +11,31 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DigiNewsPageComponent {
-  readonly briefs = [
-    { category: 'IA', title: 'Le flux de veille principal viendra alimenter cet emplacement.' },
-    { category: 'Produit', title: 'Une seconde actualité courte, lisible en quelques secondes.' },
-    { category: 'Tech', title: 'Le composant accepte facilement un flux RSS, CMS ou API.' },
-  ];
+  private readonly newsService = inject(NewsService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly articles = signal<NewsArticle[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal(false);
+
+  constructor() {
+    timer(0, 15 * 60_000)
+      .pipe(
+        switchMap(() =>
+          this.newsService.getFrenchNews().pipe(
+            catchError(() => {
+              this.loading.set(false);
+              this.error.set(true);
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((articles) => {
+        this.articles.set(articles);
+        this.loading.set(false);
+        this.error.set(false);
+      });
+  }
 }

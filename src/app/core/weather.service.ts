@@ -35,7 +35,7 @@ export interface HourForecast {
   time: Date;
   temperature: number;
   rainProbability: number;
-  icon: string;
+  icon: WeatherIconKind;
   label: string;
 }
 
@@ -49,7 +49,7 @@ export interface WeatherViewModel {
   windDirection: string;
   isDay: boolean;
   condition: string;
-  icon: string;
+  icon: WeatherIconKind;
   max: number;
   min: number;
   rainProbabilityMax: number;
@@ -57,6 +57,17 @@ export interface WeatherViewModel {
   sunset: Date;
   hourly: HourForecast[];
 }
+
+export type WeatherIconKind =
+  | 'sun'
+  | 'partly-cloudy'
+  | 'cloud'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'snow'
+  | 'storm'
+  | 'unknown';
 
 @Injectable({ providedIn: 'root' })
 export class WeatherService {
@@ -131,16 +142,16 @@ export class WeatherService {
     };
   }
 
-  private getWeatherMeta(code: number): { label: string; icon: string } {
-    if (code === 0) return { label: 'Ciel dégagé', icon: '☀' };
-    if ([1, 2].includes(code)) return { label: 'Éclaircies', icon: '◐' };
-    if (code === 3) return { label: 'Couvert', icon: '☁' };
-    if ([45, 48].includes(code)) return { label: 'Brouillard', icon: '≋' };
-    if ([51, 53, 55, 56, 57].includes(code)) return { label: 'Bruine', icon: '⌇' };
-    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: 'Pluie', icon: '☂' };
-    if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: 'Neige', icon: '✦' };
-    if ([95, 96, 99].includes(code)) return { label: 'Orage', icon: 'ϟ' };
-    return { label: 'Variable', icon: '◌' };
+  private getWeatherMeta(code: number): { label: string; icon: WeatherIconKind } {
+    if (code === 0) return { label: 'Ciel dégagé', icon: 'sun' };
+    if ([1, 2].includes(code)) return { label: 'Éclaircies', icon: 'partly-cloudy' };
+    if (code === 3) return { label: 'Couvert', icon: 'cloud' };
+    if ([45, 48].includes(code)) return { label: 'Brouillard', icon: 'fog' };
+    if ([51, 53, 55, 56, 57].includes(code)) return { label: 'Bruine', icon: 'drizzle' };
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: 'Pluie', icon: 'rain' };
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: 'Neige', icon: 'snow' };
+    if ([95, 96, 99].includes(code)) return { label: 'Orage', icon: 'storm' };
+    return { label: 'Variable', icon: 'unknown' };
   }
 
   private getWindDirection(degrees: number): string {

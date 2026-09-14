@@ -6,7 +6,7 @@ Starter source-only pour un projet Angular standalone récent (Angular 17+ et tr
 
 - `/meteo` : page météo de Bezons fonctionnelle avec Open-Meteo, refresh toutes les 10 minutes.
 - `/social` : layout finalisé pour un futur flux LinkedIn / 1G-Life.
-- `/digi-news` : layout finalisé pour un futur flux d'actualités / RSS / CMS.
+- `/digi-news` : actualités françaises issues du flux officiel Service-Public, actualisées toutes les 15 minutes.
 
 ## Installation dans un projet Angular existant
 
@@ -32,6 +32,10 @@ Les composants utilisent surtout des CSS custom properties générées par les t
 ## API météo
 
 Open-Meteo ne nécessite pas de clé API pour cet usage. Les coordonnées utilisées sont celles de Bezons et le fuseau est `Europe/Paris`.
+
+## Actualités Digi-news
+
+La page consomme le flux RSS officiel de Service-Public via l'API JSON de `rss2json.com`. Aucune clé n'est nécessaire. La source reste indiquée dans l'interface, conformément aux conditions de rediffusion du portail Service-Public.
 
 ## Direction artistique
 
