@@ -40,14 +40,14 @@
               <span>Max <strong>{{ weather.max | number: '1.0-0' }}°</strong></span>
               <i aria-hidden="true"></i>
               <span>Min <strong>{{ weather.min | number: '1.0-0' }}°</strong></span>
-              <i aria-hidden="true"></i>
-              <span>Ressenti <strong>{{ weather.apparentTemperature | number: '1.0-0' }}°</strong></span>
+              <i class="weather-current__range-detail" aria-hidden="true"></i>
+              <span class="weather-current__range-detail">Ressenti <strong>{{ weather.apparentTemperature | number: '1.0-0' }}°</strong></span>
             </div>
           </div>
         </section>
 
         <section class="weather-metrics" aria-label="Informations complémentaires">
-          <article class="metric-card">
+          <article class="metric-card metric-card--secondary">
             <span class="metric-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 3s5 5.6 5 10a5 5 0 0 1-10 0c0-4.4 5-10 5-10Z" /></svg>
             </span>
@@ -68,7 +68,7 @@
             <div><span>Risque de pluie</span><strong>{{ weather.rainProbabilityMax }}%</strong></div>
           </article>
 
-          <article class="metric-card">
+          <article class="metric-card metric-card--secondary">
             <span class="metric-card__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" /></svg>
             </span>
@@ -99,7 +99,7 @@
       </section>
 
       <footer class="weather-dashboard__footer">
-        <span>Mis à jour à {{ weather.updatedAt | date: 'HH:mm' }}</span>
+        <span class="weather-dashboard__updated">Mis à jour à {{ weather.updatedAt | date: 'HH:mm' }}</span>
         <span>Source · Open-Meteo</span>
       </footer>
     </article>
