@@ -8,6 +8,7 @@
 - `/social` : layout finalisé pour un futur flux LinkedIn / 1G-Life.
 - `/digi-news` : actualités françaises issues du flux officiel Service-Public, rafraîchies toutes les 15 minutes.
 - `/transport` : prochains passages du T2 à Pont de Bezons et perturbations actives de la ligne.
+- `/ecran` : écran tout-en-un pour la TV d'accueil (vidéos, météo, T2, actus), voir [Écran tout-en-un](#écran-tout-en-un).
 
 La racine `/` redirige vers `/meteo`.
 
@@ -19,11 +20,17 @@ public/            Site statique (servi tel quel)
   social.html
   digi-news.html
   transport.html
+  ecran.html       Écran tout-en-un
   css/base.css     Tokens, reset, layout TV et composants communs
   css/<écran>.css  Styles propres à chaque écran
+  css/weather-icon.css  Icônes météo (partagées)
   js/common.js     Utilitaires partagés (format des heures, échappement HTML, rafraîchissement)
   js/fit.js        Adaptation de chaque écran à la taille de sa zone d'affichage
-  js/<écran>.js    Récupération des données et rendu de chaque écran
+  js/services/     Données partagées : météo, transport, actualités
+  js/shared/       Icônes météo partagées
+  js/<écran>.js    Rendu de chaque écran
+  js/ecran/        Écran tout-en-un : un module par zone
+  assets/          Logo, police Inter (licence OFL), vidéos et configuration de /ecran
 api/transport.js   Fonction serveur (Vercel) qui interroge Île-de-France Mobilités
 server.js          Serveur local qui sert public/ et exécute api/transport.js
 vercel.json        Déploiement Vercel : site statique + URL sans .html
@@ -37,7 +44,7 @@ Il faut Node.js 20.12 ou plus récent. Il n'y a rien à installer :
 npm start
 ```
 
-Les écrans sont ensuite sur http://localhost:4200/meteo, `/social`, `/digi-news` et `/transport`.
+Les écrans sont ensuite sur http://localhost:4200/meteo, `/social`, `/digi-news`, `/transport` et `/ecran`.
 Variables facultatives : `PORT` (4200 par défaut) et `HOST` (`localhost` par défaut ; `0.0.0.0` pour y accéder depuis une TV du réseau local).
 
 Sans serveur, on peut aussi ouvrir directement `public/meteo.html`, `social.html` ou `digi-news.html` dans un navigateur. L'écran transport a besoin du serveur pour `/api/transport`, sauf en mode démo (`transport.html?demo`).
@@ -56,6 +63,73 @@ Les horaires et l'état de la ligne sont rafraîchis toutes les 5 minutes afin d
 ## Déploiement Vercel
 
 `vercel.json` indique à Vercel qu'il n'y a pas de framework ni de build : le dossier `public/` est servi tel quel, `api/transport.js` devient une fonction serveur, et `cleanUrls` garde les adresses `/meteo`, `/social`, etc.
+
+## Écran tout-en-un
+
+`/ecran` réunit sur une seule page, pour la TV d'accueil, ce qui était réparti en 5 zones dans Xibo :
+
+```
+┌──────────────────────────────────┬──────────────────┐
+│ En-tête : logo · accueil · heure │                  │
+├──────────────────────────────────┤   Météo Bezons   │
+│                                  │                  │
+│          Vidéos (16:9)           ├──────────────────┤
+│                                  │  T2 Pont de      │
+│                                  │  Bezons          │
+├──────────────────────────────────┴──────────────────┤
+│ ACTUS : titres Service-Public qui défilent          │
+└─────────────────────────────────────────────────────┘
+```
+
+### Dans Xibo
+
+1. Mise en page de 1920×1080 avec une seule région plein écran.
+2. Widget **Page web**, URL de l'écran (voir ci-dessous), durée longue (la page tourne en continu).
+3. Mode d'ouverture « natif » de préférence (meilleures performances sur le lecteur).
+
+URL à mettre dans Xibo :
+
+- **Vercel** (recommandé, vrais horaires du T2) : `https://<votre-projet>.vercel.app/ecran`
+- **GitHub Pages** : https://abdelmoumenzaid.github.io/TV/ecran. Sans fonction serveur, la carte T2 y affiche « Horaires momentanément indisponibles ».
+
+Paramètres d'URL :
+
+| Paramètre | Effet |
+| --- | --- |
+| `?video=off` | Zone vidéo transparente (fond percé à son emplacement) : Xibo peut jouer les vidéos dans une région placée en dessous. |
+| `?demo` | Données fictives pour la météo, le T2 et les actus (test sans réseau). |
+
+Les deux se combinent : `/ecran?video=off&demo`.
+
+### Configuration : `public/assets/ecran.config.json`
+
+| Clé | Rôle | Par défaut |
+| --- | --- | --- |
+| `accueil` | Message au centre de l'en-tête (vide = masqué). Une quarantaine de caractères au plus. | « Bienvenue chez 1G-Link » |
+| `videos` | Playlist, dans l'ordre : chemins relatifs (`assets/videos/team.mp4`) ou URL https. | aucune |
+| `messagesInternes` | Messages 1G-Link (anniversaires, événements, accueil des visiteurs) intercalés dans le bandeau. | aucun |
+| `afficherVideo` | `false` = même effet que `?video=off`. | `true` |
+| `previsionsMeteo` | `"heures"` (3 prochaines heures) ou `"jours"` (3 jours). | `"heures"` |
+| `dureeActusSecondes` | Durée des actus entre deux messages internes. | 30 |
+| `dureeMessageSecondes` | Durée d'un message interne (plus longue s'il doit défiler en entier). | 10 |
+
+La configuration est lue au chargement de la page : une modification s'applique au prochain rechargement (chaque nuit à 4 h, ou en relançant la mise en page dans Xibo).
+
+### Vidéos
+
+Déposer les fichiers dans `public/assets/videos/` et les lister dans `videos`. Format conseillé : MP4 H.264, 1920×1080 ou 1280×720, sans son (la lecture est muette), option « faststart » pour démarrer sans attendre la fin du téléchargement. Une vidéo illisible (codec, 404, blocage de plus de 30 s) est sautée sans message. Si aucune n'est lisible, un visuel de marque (logo et message d'accueil) les remplace et la playlist est retentée toutes les 5 minutes.
+
+### Robustesse (écran allumé 24 h/24)
+
+- **Canevas fixe** de 1920×1080, mis à l'échelle sans déformation ni barre de défilement. Sur un écran d'un autre format, des bandes apparaissent sur les côtés.
+- **Aucune zone vide** : les dernières données reçues sont gardées dans le navigateur (localStorage) et réaffichées au démarrage. En cas d'erreur, la carte indique « Mise à jour il y a X min ».
+- **Rafraîchissements** : météo toutes les 10 min, T2 toutes les 5 min (quota PRIM), actus toutes les 15 min. Après un échec, un nouvel essai a lieu au bout de 2 min. Entre deux appels, les minutes du T2 sont décomptées localement (« à l'approche » sous 1 min).
+- **Rechargement complet chaque nuit à 4 h** (heure de Paris), seulement si le serveur répond, pour ne pas remplacer l'écran par une page d'erreur.
+- **Anti-marquage** : tout le contenu se décale de ±4 px toutes les 10 minutes.
+- **Animations discrètes** (fondus de 300 ms). Avec « réduire les animations » activé sur le lecteur, les textes ne défilent plus : les actus s'affichent une par une.
+- Aucune dépendance externe pour l'interface. Le logo et la police Inter sont servis en local. Aucune clé API côté navigateur.
+
+Testé en 1920×1080, 1280×720 et 1024×768 : aucune barre de défilement, aucun texte coupé, y compris avec deux directions de T2, une perturbation et un message interne.
 
 ## GitHub Pages
 

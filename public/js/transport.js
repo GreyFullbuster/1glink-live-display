@@ -1,7 +1,6 @@
 'use strict';
 
 (function () {
-  const API_URL = '/api/transport';
   const REFRESH_MS = 5 * 60_000;
   const CLOCK_MS = 30_000;
 
@@ -34,46 +33,7 @@
   let requestId = 0;
   let currentView = null;
 
-  // ---------------------------------------------------------------- Données
-
-  async function getT2Status() {
-    if (new URLSearchParams(window.location.search).has('demo')) {
-      return getDemoData();
-    }
-
-    return fetchJson(API_URL);
-  }
-
-  function getDemoData() {
-    const minutesFromNow = (minutes) => new Date(Date.now() + minutes * 60_000).toISOString();
-
-    return {
-      configured: true,
-      demo: true,
-      updatedAt: new Date().toISOString(),
-      departures: [
-        { destination: 'Porte de Versailles', expectedAt: minutesFromNow(3), aimedAt: null, vehicleAtStop: false, status: 'onTime' },
-        { destination: 'Porte de Versailles', expectedAt: minutesFromNow(11), aimedAt: null, vehicleAtStop: false, status: 'onTime' },
-        { destination: 'Porte de Versailles', expectedAt: minutesFromNow(19), aimedAt: null, vehicleAtStop: false, status: 'onTime' },
-      ],
-      incidents: [
-        {
-          id: 'demo-1',
-          line: 'T2',
-          title: 'Trafic perturbé',
-          message: 'Un ralentissement est signalé entre La Défense et Suresnes Longchamp.',
-          severity: 'warning',
-        },
-        {
-          id: 'demo-2',
-          line: 'T2',
-          title: 'Station non desservie',
-          message: 'À titre de démonstration, une seconde alerte défile automatiquement dans cette zone.',
-          severity: 'critical',
-        },
-      ],
-    };
-  }
+  // ---------------------------------------------------------------- Données : TransportService (js/services/transport.js)
 
   function departureLabel(departure) {
     if (departure.vehicleAtStop) return 'À quai';
@@ -266,7 +226,7 @@
     const id = ++requestId;
 
     try {
-      const data = await getT2Status();
+      const data = await TransportService.getT2Status();
       if (id !== requestId) return;
       Object.assign(state, { data, loading: false, error: false });
     } catch (error) {

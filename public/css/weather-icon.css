@@ -1,0 +1,25 @@
+/* ==========================================================================
+   Icône météo (SVG généré par js/shared/weather-icon.js). Partagé par /meteo et /ecran.
+   ========================================================================== */
+
+.weather-icon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.weather-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.weather-icon path,
+.weather-icon circle { vector-effect: non-scaling-stroke; }
+.weather-icon .sun circle { fill: url(#sun-fill); stroke: #ffc95c; stroke-width: 1.5; }
+.weather-icon .sun path { fill: none; stroke: #ffc95c; stroke-width: 3; stroke-linecap: round; }
+.weather-icon .sun--small { opacity: 0.95; }
+.weather-icon .cloud { stroke: url(#sky-stroke); stroke-width: 2; stroke-linejoin: round; }
+.weather-icon .cloud--fill { fill: rgba(239, 246, 255, 0.94); }
+.weather-icon .cloud--back { fill: rgba(114, 123, 150, 0.3); opacity: 0.7; }
+.weather-icon .detail { fill: none; stroke: url(#sky-stroke); stroke-width: 3; stroke-linecap: round; }
+.weather-icon .rain { fill: none; stroke: #20d7e8; stroke-width: 3.5; stroke-linecap: round; }
+.weather-icon .rain--soft { stroke-width: 2.5; opacity: 0.8; }
+.weather-icon .snow { fill: none; stroke: #b7f7ff; stroke-width: 2; stroke-linecap: round; }
+.weather-icon .bolt { fill: #ffc95c; stroke: #ffc95c; stroke-linejoin: round; }
+.weather-icon .unknown { fill: rgba(32, 215, 232, 0.08); stroke: url(#sky-stroke); stroke-width: 2; }

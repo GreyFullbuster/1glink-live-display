@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Écran d’accueil · 1G-Link</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f24" />
+    <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/weather-icon.css" />
+    <link rel="stylesheet" href="css/ecran.css" />
+
+    <!-- Utilitaires et services partagés avec les autres écrans -->
+    <script src="js/common.js" defer></script>
+    <script src="js/services/weather.js" defer></script>
+    <script src="js/services/transport.js" defer></script>
+    <script src="js/services/news.js" defer></script>
+    <script src="js/shared/weather-icon.js" defer></script>
+
+    <!-- Écran tout-en-un : un module par zone, puis le démarrage -->
+    <script src="js/ecran/core.js" defer></script>
+    <script src="js/ecran/header.js" defer></script>
+    <script src="js/ecran/video-player.js" defer></script>
+    <script src="js/ecran/weather-card.js" defer></script>
+    <script src="js/ecran/transport-card.js" defer></script>
+    <script src="js/ecran/news-ticker.js" defer></script>
+    <script src="js/ecran/ecran.js" defer></script>
+  </head>
+  <body class="ecran-body">
+    <!-- Canevas fixe de 1920×1080, mis à l'échelle de l'écran par js/ecran/ecran.js -->
+    <main class="ecran" id="ecran" aria-label="Écran d’accueil 1G-Link">
+      <header class="ecran-zone ecran-header" id="zone-header">
+        <img class="ecran-header__logo" src="assets/brand/logo-1glink.webp" alt="1G-Link" width="250" height="86" />
+        <p class="ecran-header__welcome" data-slot="welcome"></p>
+        <div class="ecran-header__clock">
+          <span class="ecran-header__date" data-slot="date"></span>
+          <time class="ecran-header__time" data-slot="time"></time>
+        </div>
+      </header>
+
+      <section class="ecran-zone ecran-video" id="zone-video" aria-label="Vidéos"></section>
+
+      <div class="ecran-side">
+        <section class="ecran-zone ecran-weather" id="zone-weather" aria-label="Météo à Bezons"></section>
+        <section class="ecran-zone ecran-transport" id="zone-transport" aria-label="Tramway T2 à Pont de Bezons"></section>
+      </div>
+
+      <section class="ecran-zone ecran-ticker" id="zone-ticker" aria-label="Actualités"></section>
+    </main>
+  </body>
+</html>

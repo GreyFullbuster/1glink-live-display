@@ -1,0 +1,12 @@
+{
+  "accueil": "Bienvenue chez 1G-Link",
+  "videos": ["assets/videos/team.mp4"],
+  "messagesInternes": [
+    "Bienvenue à nos visiteurs : l’accueil vous oriente dès votre arrivée.",
+    "Pensez à badger en entrant et en sortant du bâtiment."
+  ],
+  "afficherVideo": true,
+  "previsionsMeteo": "heures",
+  "dureeActusSecondes": 30,
+  "dureeMessageSecondes": 10
+}

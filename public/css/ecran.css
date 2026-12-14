@@ -1,0 +1,770 @@
+/* ==========================================================================
+   Écran tout-en-un /ecran (TV d'accueil, widget Page web de Xibo)
+   Canevas fixe de 1920×1080 px, mis à l'échelle par js/ecran/ecran.js.
+   Les tailles sont donc en px du canevas : lisibles à 3 m une fois en plein écran.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ecran-cyan: #20d7e8;
+  --ecran-violet: #7a1cf0;
+  --ecran-text: #f7f8fc;
+  --ecran-text-2: #b7bfd6;
+  --ecran-text-3: #8089a6;
+  --ecran-warning: #ffa63d;
+  --ecran-critical: #e8384f;
+  --ecran-ok: #4bd49a;
+  --ecran-gap: 24px;
+  --ecran-radius: 24px;
+  /* Grain léger (bruit SVG) par-dessus le dégradé : évite les bandes de couleur sur les TV. */
+  --ecran-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ecran-background:
+    var(--ecran-grain),
+    radial-gradient(circle at 12% 8%, rgba(32, 215, 232, 0.1), transparent 34%),
+    radial-gradient(circle at 92% 96%, rgba(122, 28, 240, 0.2), transparent 40%),
+    linear-gradient(135deg, #0b0f24 0%, #12143a 52%, #1a1040 100%);
+}
+
+/* Dans un iframe ou un lecteur, un color-scheme différent de l'hôte rendrait le fond opaque
+   (utile au mode ?video=off). */
+html,
+body {
+  color-scheme: normal;
+}
+
+.ecran-body {
+  background: var(--ecran-background);
+  background-color: #0b0f24;
+}
+
+/* ?video=off : pas de fond de page, le canevas porte le fond avec un trou à la place de la vidéo,
+   pour laisser voir une zone vidéo Xibo placée en dessous. */
+html.ecran-video-off,
+html.ecran-video-off .ecran-body {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Canevas et grille
+   -------------------------------------------------------------------------- */
+
+.ecran {
+  --scale: 1;
+  --shift-x: 0px;
+  --shift-y: 0px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 1920px;
+  height: 1080px;
+  padding: 48px; /* safe zone (overscan des TV) */
+  gap: var(--ecran-gap);
+  grid-template-columns: 68fr 32fr;
+  grid-template-rows: 96px 1fr 140px;
+  grid-template-areas:
+    'header side'
+    'video side'
+    'ticker ticker';
+  color: var(--ecran-text);
+  font-family: 'Inter', var(--font-sans);
+  transform: translate(-50%, -50%) translate(var(--shift-x), var(--shift-y)) scale(var(--scale));
+  transition: transform 1.2s ease;
+}
+
+html.ecran-video-off .ecran::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ecran-background);
+  clip-path: polygon(
+    evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--hole-left) var(--hole-top), var(--hole-right) var(--hole-top),
+    var(--hole-right) var(--hole-bottom), var(--hole-left) var(--hole-bottom), var(--hole-left) var(--hole-top)
+  );
+}
+
+.ecran-header { grid-area: header; }
+.ecran-video { grid-area: video; }
+.ecran-side { grid-area: side; }
+.ecran-ticker { grid-area: ticker; }
+
+/* Chiffres tabulaires pour les valeurs qui changent (ils ne font pas bouger le texte).
+   Pas sur tout l'écran : dans Inter, ils élargissent aussi le trait d'union (« 1G - Link »). */
+.ecran-header__time,
+.departure-time strong,
+.forecast-item__label,
+.stale-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* La carte T2 prend la hauteur de son contenu (1 ou 2 directions), la météo le reste. */
+.ecran-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--ecran-gap);
+  min-height: 0;
+}
+
+/* Chaque zone est une carte. */
+.ecran-zone {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--ecran-radius);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 18px 50px rgba(2, 4, 16, 0.32);
+}
+
+/* En-tête commun des cartes météo et transport. */
+.zone-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 34px;
+}
+
+.zone-head__title {
+  color: var(--ecran-cyan);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* « Mise à jour il y a X min » : seulement quand les données ne sont plus fraîches. */
+.stale-badge {
+  max-width: 180px;
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 166, 61, 0.14);
+  color: #ffc98a;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   1. En-tête
+   -------------------------------------------------------------------------- */
+
+.ecran-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 32px;
+  padding: 0 32px;
+}
+
+.ecran-header__logo {
+  width: auto;
+  height: 52px;
+}
+
+.ecran-header__welcome {
+  display: -webkit-box;
+  overflow: hidden;
+  color: rgba(247, 248, 252, 0.88);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ecran-header__clock {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  white-space: nowrap;
+}
+
+.ecran-header__date {
+  color: var(--ecran-text-2);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.ecran-header__time {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   2. Vidéo
+   -------------------------------------------------------------------------- */
+
+.ecran-video {
+  overflow: hidden;
+  background: #070a1c;
+}
+
+.ecran-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.ecran-video video.is-playing {
+  opacity: 1;
+}
+
+/* Petit dégradé sombre en bas de la vidéo. */
+.ecran-video::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 32%;
+  background: linear-gradient(transparent, rgba(4, 6, 20, 0.6));
+  pointer-events: none;
+}
+
+/* Aucune vidéo lisible : visuel de marque, jamais une zone vide. */
+.ecran-video__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 32px;
+  padding: 48px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(32, 215, 232, 0.16), transparent 45%),
+    radial-gradient(circle at 75% 75%, rgba(122, 28, 240, 0.28), transparent 50%);
+  background-size: 140% 140%;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  animation: fallback-drift 24s ease-in-out infinite alternate;
+}
+
+.ecran-video--fallback .ecran-video__fallback {
+  opacity: 1;
+}
+
+.ecran-video__fallback img {
+  width: 360px;
+  height: auto;
+}
+
+.ecran-video__fallback p {
+  max-width: 900px;
+  color: var(--ecran-text-2);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+@keyframes fallback-drift {
+  to { background-position: 100% 100%; }
+}
+
+/* ?video=off ou "afficherVideo": false : zone entièrement transparente. */
+.ecran-video.ecran-video--off {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.ecran-video--off::after {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Météo
+   -------------------------------------------------------------------------- */
+
+.ecran-weather {
+  padding: 24px 28px 26px;
+}
+
+.weather-card {
+  display: grid;
+  height: 100%;
+  align-content: space-between;
+  gap: 16px;
+}
+
+/* Place réduite (deux directions de T2 affichées) : sans les prévisions, puis sans les détails. */
+.ecran-weather--compact .weather-forecast,
+.ecran-weather--tiny .weather-forecast,
+.ecran-weather--tiny .weather-details {
+  display: none;
+}
+
+.weather-now {
+  display: grid;
+  grid-template-columns: 112px auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.weather-now__icon .weather-icon {
+  width: 112px;
+}
+
+.weather-now__temp {
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.weather-now__temp sup {
+  position: relative;
+  top: -0.08em;
+  margin-left: 2px;
+  color: var(--ecran-cyan);
+  font-size: 0.45em;
+  vertical-align: top;
+}
+
+.weather-now__condition {
+  margin-top: 6px;
+  color: var(--ecran-text-2);
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.weather-details span {
+  display: block;
+  color: var(--ecran-text-3);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.weather-details strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 34px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.weather-details small {
+  color: var(--ecran-text-2);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.weather-forecast {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.forecast-item {
+  display: grid;
+  grid-template-columns: 48px auto;
+  grid-template-areas:
+    'label label'
+    'icon temp';
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+
+.forecast-item__label {
+  grid-area: label;
+  color: var(--ecran-text-2);
+  font-size: 28px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.forecast-item .weather-icon {
+  grid-area: icon;
+  width: 48px;
+}
+
+.forecast-item__temp {
+  grid-area: temp;
+  font-size: 32px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.forecast-item__temp small {
+  color: var(--ecran-text-3);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Icône animée, très discrète. */
+.ecran-weather .weather-now .sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sun-turn 40s linear infinite;
+}
+
+.ecran-weather .weather-now .cloud--fill {
+  animation: cloud-float 7s ease-in-out infinite alternate;
+}
+
+@keyframes sun-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cloud-float {
+  to { transform: translateX(2.5px); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Transport T2
+   -------------------------------------------------------------------------- */
+
+.ecran-transport {
+  display: flex;
+  padding: 24px 28px 26px;
+  flex-direction: column;
+}
+
+.transport-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.t2-badge {
+  display: grid;
+  width: 52px;
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  background: #cf009e;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.transport-card__title {
+  font-size: 32px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.directions {
+  display: grid;
+  gap: 16px 20px;
+}
+
+.directions--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Nom long : deux lignes plutôt qu'un texte coupé. */
+.direction__name {
+  color: var(--ecran-text-2);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.directions--2 .direction__name {
+  font-size: 26px;
+}
+
+.direction__times {
+  display: flex;
+  margin-top: 4px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 40px;
+}
+
+.directions--2 .direction__times {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.departure-time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.departure-time strong {
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.departure-time span {
+  color: var(--ecran-text-2);
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.departure-time--next strong {
+  color: var(--ecran-cyan);
+}
+
+/* Moins d'une minute. */
+.departure-time--approach strong {
+  color: var(--ecran-cyan);
+  font-size: 40px;
+  line-height: 80px;
+  letter-spacing: 0;
+}
+
+.transport-message {
+  color: var(--ecran-text-2);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Bandeau d'état de la ligne, en bas de la carte. */
+.line-status {
+  position: relative;
+  display: flex;
+  margin-top: auto;
+  overflow: hidden;
+  align-items: center;
+  min-height: 58px;
+  border-radius: 16px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.line-status--ok {
+  gap: 12px;
+  color: var(--ecran-text-2);
+}
+
+.line-status--ok::before {
+  content: '';
+  width: 14px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ecran-ok);
+  box-shadow: 0 0 0 6px rgba(75, 212, 154, 0.14);
+}
+
+.line-status--warning {
+  background: var(--ecran-warning);
+  color: #1d1202;
+}
+
+.line-status--critical {
+  background: var(--ecran-critical);
+  color: #fff;
+}
+
+.line-status__text {
+  padding: 0 20px;
+  white-space: nowrap;
+}
+
+/* Texte trop long : deux copies qui défilent en boucle (durée calculée par EcranCore.scrollIfLong). */
+.ecran-scroll {
+  display: flex;
+  width: max-content;
+  padding-inline: 0;
+  animation: ecran-scroll linear infinite;
+}
+
+.ecran-scroll__copy {
+  flex: none;
+  padding-inline: 24px 96px;
+}
+
+@keyframes ecran-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* --------------------------------------------------------------------------
+   5. Bandeau actus
+   -------------------------------------------------------------------------- */
+
+.ecran-ticker {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: 210px 1fr auto;
+}
+
+.ticker__label {
+  display: grid;
+  place-items: center;
+  background: var(--ecran-cyan);
+  color: #031118;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.ecran-ticker--message .ticker__label {
+  background: var(--ecran-violet);
+  color: #fff;
+}
+
+.ticker__stage {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+
+.ticker__news,
+.ticker__message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  transition: opacity 300ms ease;
+}
+
+.ticker__message {
+  opacity: 0;
+}
+
+.ecran-ticker--message .ticker__news {
+  opacity: 0;
+}
+
+.ecran-ticker--message .ticker__message {
+  opacity: 1;
+}
+
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll linear infinite;
+  will-change: transform;
+}
+
+/* Le défilement s'arrête pendant le message interne et reprend là où il était. */
+.ecran-ticker--message .ticker__track {
+  animation-play-state: paused;
+}
+
+.ticker__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  font-size: 36px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticker__sep {
+  margin: 0 36px;
+  color: var(--ecran-cyan);
+}
+
+.ticker__message p {
+  flex: none;
+}
+
+.ticker__message p,
+.ticker__single {
+  padding: 0 48px;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Titre seul (animations réduites) : deux lignes au plus. */
+.ticker__single {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@keyframes ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+
+.ticker__source {
+  display: flex;
+  max-width: 340px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 32px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--ecran-text-3);
+  font-size: 20px;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* Pendant un message interne, la source des actus n'a pas lieu d'être. */
+.ecran-ticker--message .ticker__source {
+  opacity: 0;
+}
+
+.ticker__source {
+  transition: opacity 300ms ease;
+}
+
+.ticker__source .stale-badge {
+  margin-left: 0;
+  align-self: flex-end;
+}
+
+/* --------------------------------------------------------------------------
+   Animations réduites : pas de défilement, pas d'icône animée, pas de glissement.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ecran {
+    transition: none;
+  }
+
+  .ecran-video__fallback,
+  .ecran-weather .weather-now .sun,
+  .ecran-weather .weather-now .cloud--fill,
+  .ticker__track,
+  .ecran-scroll {
+    animation: none;
+  }
+
+  /* Sans défilement, les textes longs passent à la ligne au lieu d'être coupés. */
+  .line-status__text,
+  .ticker__message p {
+    padding-block: 8px;
+    white-space: normal;
+  }
+}
