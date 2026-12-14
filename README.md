@@ -57,6 +57,12 @@ Les horaires et l'état de la ligne sont rafraîchis toutes les 5 minutes afin d
 
 `vercel.json` indique à Vercel qu'il n'y a pas de framework ni de build : le dossier `public/` est servi tel quel, `api/transport.js` devient une fonction serveur, et `cleanUrls` garde les adresses `/meteo`, `/social`, etc.
 
+## GitHub Pages
+
+Le workflow `.github/workflows/pages.yml` publie le dossier `public/` sur https://abdelmoumenzaid.github.io/TV/ à chaque push sur `main`. Écrans disponibles : `/TV/meteo`, `/TV/digi-news`, `/TV/social` et `/TV/transport?demo`.
+
+GitHub Pages ne sert que des fichiers statiques : la fonction `api/transport.js` n'y tourne pas, donc l'écran transport n'y affiche que les données de démonstration. Pour les vrais horaires du T2, il faut déployer sur Vercel.
+
 ## Toutes les tailles d'écran
 
 Chaque écran s'adapte à n'importe quelle zone d'affichage : TV 4K ou Full HD, paysage ou portrait, bandeau très large et très bas, petite vignette, iframe ou zone d'un logiciel d'affichage dynamique. La page ne défile jamais.
