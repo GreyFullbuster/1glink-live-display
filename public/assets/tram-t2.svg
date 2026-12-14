@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 64" width="132" height="64">
+  <title>Tramway T2</title>
+  <rect width="132" height="64" rx="5" fill="#fff"/>
+  <g fill="#10069f">
+    <rect x="4" y="5" width="56" height="3.6" rx="1.8"/>
+    <rect x="4" y="55.4" width="56" height="3.6" rx="1.8"/>
+    <path d="M9.5 49.5H54v2.4H9.5z"/>
+    <path d="M9.5 24.5h33.7c2.8 0 4.4 1.1 6 3.4l3.7 5.3c3.9 5.8.2 13.3-6.9 13.3H9.5z"/>
+    <path d="m22 14.5 7.3 6.1-6.2 5.1" fill="none" stroke="#10069f" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <path fill="#fff" d="M9.5 27h10.7v11.6H9.5zM22.8 27h5.1v17h-5.1zM30.3 27h5.1v17h-5.1zM38 27h5.2c1.7 0 2.8.8 4 2.5l3.8 5.6c1.2 1.9.4 3.5-1.6 3.5H38z"/>
+  <g fill="#a50064">
+    <rect x="68" y="5" width="56" height="8.5" rx="3.2"/>
+    <rect x="68" y="51.5" width="56" height="8.5" rx="3.2"/>
+  </g>
+  <path d="M77.5 21.5H96v3.9h-6.8V43h-4.9V25.4h-6.8zM99.5 24.2a10.7 10.7 0 0 1 7.8-3.1c4.3 0 7.1 2.4 7.1 6.2 0 3.5-2.7 6.1-6 9.1l-3.1 2.7h9.5V43H99.6v-3.6l6-5.8c2.5-2.5 4-4.2 4-6 0-1.6-1.1-2.6-3-2.6-1.7 0-3.3.8-4.7 2.2z"/>
+</svg>

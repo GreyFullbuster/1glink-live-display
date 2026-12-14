@@ -1,0 +1,152 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../assets/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --night: #091128;
+  --white: #fafaff;
+  --silver: #c5cfee;
+  --cyan: #18e9f4;
+  --violet: #c624f2;
+  --rule: #364783;
+  --divider: #6479b9;
+  --warning: #ffcd67;
+  --critical: #ff9aab;
+  --display: 128px;
+  --large: 112px;
+  --title: 52px;
+  --copy: 42px;
+  --label: 36px;
+  --note: 26px;
+  --gap: 48px;
+  --inset: 104px;
+  --curve: cubic-bezier(.22, .82, .25, 1);
+  --sweep: cubic-bezier(.76, 0, .24, 1);
+  --scale: 1;
+  background: var(--night);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--label);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body, h1, h2, p, dl, dd { margin: 0; }
+[hidden] { display: none !important; }
+img, svg, video { display: block; }
+
+/* La grille absorbe l'espace disponible sur l'axe non limitant.
+   Une même échelle sur les deux axes préserve les lettres et le logo. */
+.broadcast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100vw / var(--scale));
+  height: calc(100vh / var(--scale));
+  transform: translate(-50%, -50%) scale(var(--scale));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.broadcast::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 730px 570px at 102% -12%, #144372, transparent 80%),
+    radial-gradient(ellipse at 38% 30%, #121c3a, transparent 60%),
+    linear-gradient(120deg, #101331, var(--night) 75%);
+}
+
+.brand { width: 282px; height: auto; }
+.kicker {
+  color: var(--cyan);
+  font-size: var(--label);
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.clock time {
+  display: grid;
+  grid-template-columns: .58em .58em .25em .58em .58em;
+  justify-items: center;
+  font-size: var(--display);
+  font-weight: 700;
+  letter-spacing: -.06em;
+  line-height: 1;
+}
+
+.clock p {
+  display: grid;
+  gap: 5px;
+  border-left: 2px solid var(--silver);
+  padding-left: 44px;
+  color: var(--silver);
+}
+
+.clock [data-weekday]::first-letter { text-transform: uppercase; }
+.symbol { color: #f8faff; stroke-width: 4; stroke: var(--cyan); stroke-linecap: round; fill: none; }
+.symbol .sun { stroke: #ffca31; stroke-linecap: butt; }
+.symbol path[fill] { stroke: none; }
+.symbol .lightning { fill: #ffca31; stroke: none; }
+
+.line-mark {
+  flex: none;
+  height: 1.32em;
+  width: auto;
+}
+
+.article-code {
+  width: 140px;
+  height: 140px;
+  margin-left: 32px;
+  background: white;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.article-code svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
+
+.copy {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.copy .measure {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-severity="warning"] { --signal: var(--warning); }
+[data-severity="critical"] { --signal: var(--critical); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy .enter { animation: headline-in 420ms var(--curve); }
+}
+
+@keyframes headline-in {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}

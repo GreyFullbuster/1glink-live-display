@@ -50,12 +50,6 @@ function setHtml(element, html) {
   return true;
 }
 
-/** Lance `task` tout de suite, puis toutes les `intervalMs` millisecondes. */
-function every(intervalMs, task) {
-  task();
-  return window.setInterval(task, intervalMs);
-}
-
 /** Requête JSON qui échoue sur un statut HTTP d'erreur. */
 async function fetchJson(url) {
   const response = await fetch(url, { headers: { Accept: 'application/json' } });

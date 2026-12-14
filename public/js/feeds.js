@@ -1,29 +1,24 @@
 'use strict';
 
-/**
- * Outils communs aux zones de l'écran tout-en-un : configuration, cache local,
- * rafraîchissement des données, fondu des mises à jour, défilement.
- */
-const EcranCore = (function () {
+const Feeds = (function () {
   const params = new URLSearchParams(window.location.search);
-  const demo = params.has('demo');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   const CONFIG_URL = 'assets/ecran.config.json';
 
   const DEFAULT_CONFIG = {
     accueil: 'Bienvenue chez 1G-Link',
     videos: [],
+    dureeAccueilSecondes: 15,
     messagesInternes: [],
     afficherVideo: true,
-    previsionsMeteo: 'heures',
-    dureeActusSecondes: 30,
+    sourcesPresse: ['tech', 'economie', 'bfmtv'],
+    dureeActusSecondes: 45,
     dureeMessageSecondes: 10,
   };
 
   // ---------------------------------------------------------------- Cache local
 
-  // Les données de démonstration ne doivent jamais remplacer les vraies dans le cache.
-  const prefix = demo ? 'ecran-demo:' : 'ecran:';
+  const prefix = 'ecran:';
 
   const store = {
     load(key) {
@@ -46,7 +41,8 @@ const EcranCore = (function () {
   // ---------------------------------------------------------------- Configuration
 
   /** Lit assets/ecran.config.json ; en cas d'échec, la dernière configuration lue, sinon les valeurs par défaut. */
-  async function loadConfig() {
+  async function readConfig() {
+    if (location.protocol === 'file:') return normalizeConfig({ videos: ['assets/videos/lunch-learn-octobre-rose.mp4'] });
     let config;
     try {
       const response = await fetch(CONFIG_URL, { cache: 'no-store' });
@@ -58,8 +54,16 @@ const EcranCore = (function () {
       config = normalizeConfig(store.load('config')?.data ?? {});
     }
 
-    // ?video=off l'emporte sur la configuration.
+    return config;
+  }
+
+  async function loadConfig() {
+    const config = await readConfig();
     if (params.get('video') === 'off') config.afficherVideo = false;
+    if (params.get('video') === 'preview') {
+      config.afficherVideo = true;
+      config.dureeAccueilSecondes = 4;
+    }
     return config;
   }
 
@@ -70,10 +74,11 @@ const EcranCore = (function () {
 
     return {
       accueil: text(raw.accueil, DEFAULT_CONFIG.accueil),
-      videos: list(raw.videos),
+      videos: Array.isArray(raw.videos) ? raw.videos : [],
+      dureeAccueilSecondes: seconds(raw.dureeAccueilSecondes, DEFAULT_CONFIG.dureeAccueilSecondes),
       messagesInternes: list(raw.messagesInternes).map((message) => message.trim()),
       afficherVideo: raw.afficherVideo !== false,
-      previsionsMeteo: raw.previsionsMeteo === 'jours' ? 'jours' : 'heures',
+      sourcesPresse: Array.isArray(raw.sourcesPresse) ? list(raw.sourcesPresse) : DEFAULT_CONFIG.sourcesPresse,
       dureeActusSecondes: seconds(raw.dureeActusSecondes, DEFAULT_CONFIG.dureeActusSecondes),
       dureeMessageSecondes: seconds(raw.dureeMessageSecondes, DEFAULT_CONFIG.dureeMessageSecondes),
     };
@@ -108,48 +113,5 @@ const EcranCore = (function () {
     refresh();
   }
 
-  /** « Mise à jour il y a 12 min » si les données datent de plus de `freshMs` ou si la dernière mise à jour a échoué. */
-  function staleBadge(meta, freshMs) {
-    if (!meta?.savedAt) return '';
-    const age = Date.now() - meta.savedAt;
-    if (!meta.failing && age < freshMs) return '';
-
-    const minutes = Math.max(1, Math.round(age / 60_000));
-    const label = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
-    return `<span class="stale-badge">Mise à jour il y a ${label}</span>`;
-  }
-
-  // ---------------------------------------------------------------- Rendu
-
-  /**
-   * Remplace le contenu d'un élément s'il a changé, avec un fondu de 300 ms
-   * (sauf au premier affichage et si les animations sont réduites).
-   */
-  function swap(element, html) {
-    const first = !element.hasAttribute('data-filled');
-    if (!setHtml(element, html)) return false;
-    element.setAttribute('data-filled', '');
-    if (!first && !reducedMotion.matches && element.animate) {
-      element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
-    }
-    return true;
-  }
-
-  /**
-   * Fait défiler `text` dans `box` s'il est plus large qu'elle, à `speed` px/s.
-   * Renvoie la durée d'un passage complet en secondes (0 si le texte tient).
-   */
-  function scrollIfLong(box, text, speed = 80) {
-    if (text.scrollWidth <= box.clientWidth + 1 || reducedMotion.matches) return 0;
-
-    // Deux copies côte à côte : le début reste lisible et la boucle se fait sans trou.
-    const content = text.innerHTML;
-    text.innerHTML = `<span class="ecran-scroll__copy">${content}</span><span class="ecran-scroll__copy" aria-hidden="true">${content}</span>`;
-    text.classList.add('ecran-scroll');
-    const seconds = text.firstElementChild.offsetWidth / speed;
-    text.style.animationDuration = `${seconds}s`;
-    return seconds;
-  }
-
-  return { demo, reducedMotion, loadConfig, startFeed, staleBadge, swap, scrollIfLong };
+  return { loadConfig, startFeed };
 })();

@@ -2,18 +2,32 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Digi-news · 1G-Link Live Display</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070914" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/digi-news.css" />
-    <script src="js/common.js" defer></script>
-    <script src="js/fit.js" defer></script>
-    <script src="js/services/news.js" defer></script>
-    <script src="js/digi-news.js" defer></script>
+    <meta name="theme-color" content="#0a112a" />
+    <title>Actualités · 1G-Link Display</title>
+    <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/display.css" />
+    <link rel="stylesheet" href="css/editions.css" />
+    <script defer src="js/common.js"></script>
+    <script defer src="js/feeds.js"></script>
+    <script defer src="js/display.js"></script>
+    <script defer src="js/vendor/qrcode.js"></script>
+    <script defer src="js/article-code.js"></script>
+    <script defer src="js/services/news.js"></script>
+    <script defer src="js/editions.js"></script>
   </head>
-  <body>
-    <!-- Contenu généré par js/digi-news.js (Service-Public, rafraîchi toutes les 15 minutes). -->
-    <main id="news-page" class="tv-page news-page"></main>
+  <body data-edition="digi-news">
+    <main class="broadcast edition">
+      <header class="masthead">
+        <img class="brand" src="assets/brand/logo-1glink.webp" width="250" height="86" alt="1G-Link" />
+        <div class="clock"><time></time><p><span data-weekday></span><span data-date></span></p></div>
+      </header>
+      <article class="article">
+        <h1 class="kicker">Actualités</h1>
+        <div class="copy"></div>
+        <div class="article-code" role="img" aria-label="Scanner pour lire l’article" hidden></div>
+      </article>
+      <footer><span id="source"></span><span id="updated"></span></footer>
+    </main>
   </body>
 </html>

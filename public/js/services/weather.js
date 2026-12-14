@@ -2,7 +2,6 @@
 
 /**
  * Météo de Bezons (Open-Meteo, sans clé API). Partagé par /meteo et /ecran.
- * Ajouter ?demo à l'URL de la page renvoie des données fictives, sans réseau.
  */
 const WeatherService = (function () {
   const ENDPOINT = 'https://api.open-meteo.com/v1/forecast';
@@ -11,10 +10,6 @@ const WeatherService = (function () {
   const LONGITUDE = 2.2167;
 
   async function getBezonsWeather() {
-    if (new URLSearchParams(window.location.search).has('demo')) {
-      return getDemoWeather();
-    }
-
     const params = new URLSearchParams({
       latitude: LATITUDE,
       longitude: LONGITUDE,
@@ -97,48 +92,6 @@ const WeatherService = (function () {
   function getWindDirection(degrees) {
     const directions = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
     return directions[Math.round(degrees / 45) % 8];
-  }
-
-  /** Données fictives pour un aperçu sans réseau. */
-  function getDemoWeather() {
-    const at = (hours, minutes = 0, days = 0) => {
-      const date = new Date();
-      date.setDate(date.getDate() + days);
-      date.setHours(hours, minutes, 0, 0);
-      return date;
-    };
-    const firstHour = new Date().getHours() + 1;
-    const codes = [2, 3, 61, 63, 51, 3, 2, 0];
-    const temperatures = [11, 12, 12, 11, 10, 9, 8, 8];
-
-    return {
-      updatedAt: at(new Date().getHours()),
-      temperature: 10.6,
-      apparentTemperature: 8.2,
-      humidity: 78,
-      precipitation: 0,
-      windSpeed: 14,
-      windDirection: 'SO',
-      isDay: true,
-      condition: 'Éclaircies',
-      icon: 'partly-cloudy',
-      max: 12.4,
-      min: 6.1,
-      rainProbabilityMax: 65,
-      sunrise: at(8, 37),
-      sunset: at(16, 54),
-      hourly: codes.map((code, index) => ({
-        time: at(firstHour + index),
-        temperature: temperatures[index],
-        rainProbability: [10, 25, 65, 60, 40, 20, 10, 5][index],
-        ...getWeatherMeta(code),
-      })),
-      daily: [
-        { date: at(12, 0, 0), max: 12.4, min: 6.1, rainProbability: 65, ...getWeatherMeta(2) },
-        { date: at(12, 0, 1), max: 10.2, min: 4.8, rainProbability: 80, ...getWeatherMeta(61) },
-        { date: at(12, 0, 2), max: 8.9, min: 2.3, rainProbability: 10, ...getWeatherMeta(0) },
-      ],
-    };
   }
 
   return { getBezonsWeather };
