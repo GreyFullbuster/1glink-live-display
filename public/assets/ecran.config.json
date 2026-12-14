@@ -1,6 +1,9 @@
 {
   "accueil": "Bienvenue chez 1G-Link",
-  "videos": ["assets/videos/lunch-learn-octobre-rose.mp4"],
+  "videos": [
+    "assets/videos/lunch-learn-octobre-rose.mp4",
+    "https://1glink.com/assets/imgs/video/adn-1glink.webm"
+  ],
   "dureeAccueilSecondes": 15,
   "messagesInternes": [
     "Vous avez rendez-vous ? L’équipe d’accueil vous oriente à votre arrivée.",
