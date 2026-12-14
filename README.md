@@ -63,7 +63,7 @@ Modifier `public/assets/ecran.config.json` puis recharger la page. L’accueil t
 
 ### Vidéos
 
-La page [d’accueil](http://localhost:4200/ecran) alterne « Lunch & Learn – Octobre Rose » (1 min 35 s) et « ADN 1G-Link » (diffusé depuis 1glink.com). L’accueil reste visible 15 secondes avant chaque vidéo. [L’aperçu animé](http://localhost:4200/ecran?video=preview) utilise la même programmation avec un délai de 4 secondes.
+La page [d’accueil](http://localhost:4200/ecran) alterne « Lunch & Learn – Octobre Rose » (1 min 54 s) et « ADN 1G-Link » (diffusé depuis 1glink.com). L’accueil reste visible 15 secondes avant chaque vidéo. [L’aperçu animé](http://localhost:4200/ecran?video=preview) utilise la même programmation avec un délai de 4 secondes.
 
 Les raccourcis fonctionnent lorsque la page a le focus. **→** lance la prochaine vidéo autorisée par son créneau, ou rejoue la vidéo si elle est seule. **←** revient à l’accueil et relance son délai. La rotation reprend automatiquement. Ces touches restent inactives en mode Xibo externe (`?video=off`).
 
