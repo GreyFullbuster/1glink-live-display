@@ -74,6 +74,7 @@ const Feeds = (function () {
 
     return {
       accueil: text(raw.accueil, DEFAULT_CONFIG.accueil),
+      evenement: raw.evenement,
       videos: Array.isArray(raw.videos) ? raw.videos : [],
       dureeAccueilSecondes: seconds(raw.dureeAccueilSecondes, DEFAULT_CONFIG.dureeAccueilSecondes),
       messagesInternes: list(raw.messagesInternes).map((message) => message.trim()),

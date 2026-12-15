@@ -77,6 +77,22 @@
   transform-origin: top left;
 }
 
+.feature .brand img { width: 100%; height: auto; }
+.brand-tv {
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 6px;
+  font: 700 74px/1 Arial, Helvetica, sans-serif;
+  letter-spacing: -.01em;
+  color: var(--cyan);
+  opacity: 0;
+  clip-path: polygon(0 0, 0 0, -36% 100%, 0 100%);
+}
+.show-media .brand-tv {
+  opacity: 1;
+  clip-path: polygon(0 0, 136% 0, 100% 100%, 0 100%);
+}
+
 .welcome {
   position: absolute;
   top: 50%;
@@ -102,6 +118,27 @@
 
 .welcome h1 span { color: var(--violet); }
 .intro { color: var(--silver); font-size: var(--copy); font-weight: 400; }
+
+.event { width: 690px; }
+.event time {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin: 20px 0 24px -6px;
+  letter-spacing: -.045em;
+}
+.event time strong { font-size: 154px; line-height: 1; letter-spacing: -.035em; }
+.event time span { font-size: 60px; line-height: 1.05; max-width: 360px; }
+.event time span::first-letter, .event .intro::first-letter { text-transform: uppercase; }
+.event h2, .event .intro {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.event h2 { font-size: 60px; line-height: 1.08; letter-spacing: -.04em; font-weight: 600; }
+.event .intro { margin-top: 16px; font-size: var(--label); max-width: 600px; }
 
 .practical {
   --display: 112px;
@@ -296,6 +333,10 @@
   object-fit: cover;
   object-position: left center;
 }
+/* Centrer le sujet sur la partie visible à mi-hauteur de la diagonale. */
+.reception:not(.portrait-film) .projection video[data-cadrage="centre"] {
+  object-position: 82% center;
+}
 .projection::after {
   content: '';
   position: absolute;
@@ -305,7 +346,51 @@
 .show-media .projection {
   clip-path: polygon(0 0, 100% 0, var(--corner) 100%, calc(0px - var(--run)) 100%);
 }
+/* Le film se prolonge sur le filet puis disparaît dans la bande violette.
+   Le dernier masque évite une coupure verticale à la pointe supérieure. */
+@supports (mask-composite: add, intersect) and (width: calc(1px * cos(25deg))) {
+  .projection {
+    --angle: atan2(var(--run), var(--feature-height));
+    --axis: calc(90deg + var(--angle));
+    --line: calc(100% - var(--run) * cos(var(--angle)));
+    mask-image:
+      linear-gradient(var(--axis), black var(--line), transparent calc(var(--line) + 1px)),
+      linear-gradient(var(--axis), #0006 var(--line), transparent calc(var(--line) + 120px)),
+      linear-gradient(to left, transparent, black 80px);
+    mask-composite: add, intersect;
+  }
+  .show-media .projection {
+    clip-path: polygon(0 0, calc(100% + 140px) 0, calc(var(--corner) + 140px) 100%, calc(0px - var(--run)) 100%);
+  }
+}
 .show-media .brand { transform: translate(-34px, -24px) scale(.72); }
+/* Prolonger les couleurs du portrait sans deuxième lecteur ni recadrage. */
+.projection canvas { display: none; }
+.portrait-film .projection canvas {
+  display: block;
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  filter: blur(44px) saturate(.8);
+  opacity: .63;
+}
+.portrait-film .feature {
+  --portrait-width: min(calc(var(--feature-height) * var(--film-ratio)), calc(100% - var(--run)));
+  --portrait-left: min(calc((100% - var(--run) / 2 - var(--portrait-width)) / 2),
+    calc(100% - var(--run) - var(--portrait-width)));
+}
+.portrait-film .projection video {
+  position: relative;
+  width: var(--portrait-width);
+  left: var(--portrait-left);
+  object-fit: contain;
+  object-position: center;
+}
+.portrait-film.show-media .brand { transform: translate(-70px, -24px) scale(.5); }
+@media (max-aspect-ratio: 19/10) {
+  .portrait-film.show-media .brand { transform: translate(-88px, -24px) scale(.35); }
+}
 .show-media .welcome > * { opacity: 0; transform: translateX(-36px); }
 .show-media .feature::after { transform: translateX(-100%); }
 
@@ -329,6 +414,10 @@ html.external, .external body { background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .projection { transition: clip-path var(--reveal) var(--sweep); }
   .feature .brand { transition: transform var(--reveal) var(--sweep); }
+  .brand-tv { transition: opacity 120ms ease-out, clip-path 160ms var(--curve); }
+  .show-media .brand-tv {
+    transition: opacity 180ms ease-out var(--reveal), clip-path 320ms var(--curve) var(--reveal);
+  }
   .feature::after { transition: transform 480ms var(--curve) 320ms; }
   .show-media .feature::after { transition: transform 420ms var(--sweep); }
   .welcome > * {

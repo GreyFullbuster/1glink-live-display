@@ -17,6 +17,7 @@
     <script defer src="js/services/news.js"></script>
     <script defer src="js/services/transport.js"></script>
     <script defer src="js/bulletins.js"></script>
+    <script defer src="js/event.js"></script>
     <script defer src="js/media.js"></script>
     <script defer src="js/reception.js"></script>
   </head>
@@ -25,13 +26,23 @@
       <section class="feature" aria-label="Accueil et communications">
         <div class="architecture" aria-hidden="true"></div>
         <div class="signature" aria-hidden="true"></div>
-        <img class="brand" src="assets/brand/logo-1glink.webp" width="250" height="86" alt="1G-Link" />
+        <div class="brand">
+          <img src="assets/brand/logo-1glink.webp" width="250" height="86" alt="1G-Link" />
+          <span class="brand-tv" aria-hidden="true">TV</span>
+        </div>
         <div class="welcome">
           <p class="kicker" id="greeting"></p>
           <h1>Connectons<br />nos idées<span>.</span></h1>
           <p class="intro">Chaque projet commence<br />par une rencontre.</p>
+          <section class="event" hidden aria-label="Événement à venir">
+            <p class="kicker">Save the date</p>
+            <time><strong></strong><span></span></time>
+            <h2></h2>
+            <p class="intro"></p>
+          </section>
         </div>
         <div class="projection" aria-hidden="true">
+          <canvas width="32" height="48" aria-hidden="true"></canvas>
           <video muted playsinline disablepictureinpicture preload="auto"></video>
         </div>
       </section>

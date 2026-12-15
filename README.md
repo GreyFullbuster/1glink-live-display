@@ -61,15 +61,26 @@ Modifier `public/assets/ecran.config.json` puis recharger la page. L’accueil t
 | `dureeActusSecondes` | Temps consacré aux titres avant l’insertion d’autres informations, 45 s par défaut. Le dernier titre reste affiché jusqu’à la fin de sa lecture. |
 | `dureeMessageSecondes` | Durée minimale de chaque page d’un message interne, 10 s par défaut. |
 
+### Save the date
+
+Dans `public/assets/ecran.config.json`, modifier le bloc `evenement` puis recharger l’écran. Un seul événement est prévu à la fois. Les informations publiées dans ce fichier sont publiques, même avec `actif` à `false`.
+
+- Renseigner `titre`, `date` (AAAA-MM-JJ), `heure` (HH:MM) et `lieu`. Privilégier un titre et un lieu courts.
+- Définir `afficherDes` pour commencer à minuit le jour choisi. Une chaîne vide autorise la diffusion immédiate.
+- [Vérifier le rendu](http://localhost:4200/ecran?evenement=apercu) avant publication. Cet aperçu affiche l’annonce dès l’ouverture et ignore les dates de diffusion et le statut.
+- Passer `actif` à `true` pour diffuser. L’annonce remplace le message d’accueil un retour de vidéo sur deux, pendant la même durée. Elle disparaît à l’heure de l’événement ou en fin de journée si l’heure est vide (heure de Paris).
+
 ### Vidéos
 
-La page [d’accueil](http://localhost:4200/ecran) diffuse en boucle les cinq séquences suivantes.
+La page [d’accueil](http://localhost:4200/ecran) diffuse 19 séquences en boucle.
 
 1. Les Traîtres – `v2-9.mp4` (1 min 25 s, intégrale)
 2. Lunch & Learn – Octobre Rose (1 min 54 s)
 3. `tv-1.mp4` (1 min 19 s)
 4. ADN 1G-Link (28 s, depuis 1glink.com)
 5. `tv-2.mp4` (1 min 21 s)
+
+Les 14 films suivants sont 31, 112, 109, 87, 97, 111, 108, 35, 30, 96, 110, 77, 38 et 92, dans cet ordre. Le lecteur détecte automatiquement les vidéos verticales, affiche leur image entière et prolonge leurs couleurs dans les marges avec un fond flouté. Aucun paramètre supplémentaire n’est nécessaire. Pour un film horizontal monté avec des titres centrés, ajouter `"cadrage": "centre"` à son entrée dans la playlist pour rapprocher le sujet du centre de la zone visible.
 
 L’accueil reste visible 15 secondes avant chaque vidéo. [L’aperçu animé](http://localhost:4200/ecran?video=preview) utilise la même programmation avec un délai de 4 secondes.
 

@@ -1,11 +1,33 @@
 {
   "accueil": "Bienvenue chez 1G-Link",
+  "evenement": {
+    "actif": false,
+    "titre": "Soirée des équipes",
+    "date": "2027-01-21",
+    "heure": "18:30",
+    "lieu": "Atrium · Bezons",
+    "afficherDes": "2026-12-15"
+  },
   "videos": [
     "assets/videos/v2-9.mp4",
     "assets/videos/lunch-learn-octobre-rose.mp4",
     "assets/videos/tv-1.mp4",
     "https://1glink.com/assets/imgs/video/adn-1glink.webm",
-    "assets/videos/tv-2.mp4"
+    "assets/videos/tv-2.mp4",
+    { "src": "assets/videos/31.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/112.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/109.mp4", "cadrage": "centre" },
+    "assets/videos/87.mp4",
+    { "src": "assets/videos/97.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/111.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/108.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/35.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/30.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/96.mp4", "cadrage": "centre" },
+    { "src": "assets/videos/110.mp4", "cadrage": "centre" },
+    "assets/videos/77.mp4",
+    "assets/videos/38.mp4",
+    { "src": "assets/videos/92.mp4", "cadrage": "centre" }
   ],
   "dureeAccueilSecondes": 15,
   "messagesInternes": [
