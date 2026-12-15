@@ -1,11 +1,11 @@
 /* La photo absorbe la largeur supplémentaire, les rangées se partagent la hauteur. */
 .reception {
-  --rail: 630px;
+  --rail: 558px;
   --foot: 155px;
   --feature-height: calc(100vh / var(--scale) - var(--foot));
   --reveal: 820ms;
   display: grid;
-  grid-template-columns: 1fr var(--rail) 82px;
+  grid-template-columns: 1fr var(--rail) 62px;
   grid-template-rows: minmax(0, 1fr) var(--foot);
 }
 
@@ -104,6 +104,11 @@
 .intro { color: var(--silver); font-size: var(--copy); font-weight: 400; }
 
 .practical {
+  --display: 112px;
+  --large: 100px;
+  --title: 48px;
+  --label: 34px;
+  font-size: var(--label);
   position: relative;
   display: grid;
   grid-template-rows: 30% 29% 1fr;
@@ -115,19 +120,19 @@
   border-bottom: 2px solid var(--rule);
 }
 
-.clock time { flex: 0 0 362px; letter-spacing: -.02em; }
-.clock p { letter-spacing: -.04em; }
-.clock p.long { font-size: 32px; padding-left: 28px; }
+.clock time { flex: 0 0 316px; letter-spacing: -.02em; }
+.clock p { padding-left: 30px; letter-spacing: -.04em; }
+.clock p.long { font-size: 30px; padding-left: 24px; }
 
 #weather {
   display: grid;
-  grid-template-columns: 174px 214px 1fr;
+  grid-template-columns: 150px 186px 1fr;
   align-items: center;
   position: relative;
   border-bottom: 2px solid var(--rule);
 }
 
-#weather .symbol { width: 164px; margin-left: -25px; }
+#weather .symbol { width: 146px; margin-left: -20px; }
 .observation h2 { font-size: var(--label); font-weight: 500; }
 .observation strong {
   display: block;
@@ -140,7 +145,7 @@
 
 .condition {
   border-left: 2px solid var(--divider);
-  padding-left: 44px;
+  padding-left: 30px;
   margin-top: 40px;
   color: var(--silver);
   line-height: 1.36;
@@ -148,9 +153,9 @@
   letter-spacing: -.035em;
 }
 
-#weather.wide { grid-template-columns: 141px 246px 1fr; }
+#weather.wide { grid-template-columns: 120px 216px 1fr; }
 #weather.wide strong { font-size: var(--large); }
-.condition.wide { font-size: 31px; padding-left: 26px; }
+.condition.wide { font-size: 29px; padding-left: 18px; white-space: normal; }
 .age, #traffic { font-size: var(--note); color: var(--signal, var(--silver)); }
 .age { position: absolute; bottom: 8px; right: 0; }
 
@@ -177,7 +182,7 @@
 
 .waits {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 254px 1fr;
   align-items: center;
 }
 
@@ -185,7 +190,7 @@
   display: flex;
   align-items: baseline;
   gap: 19px;
-  font-size: 58px;
+  font-size: 52px;
   line-height: 1;
   letter-spacing: -.04em;
   white-space: nowrap;
@@ -194,7 +199,7 @@
 .wait strong { font-size: var(--large); font-weight: 700; letter-spacing: -.06em; }
 .wait:first-child { color: #a4faff; }
 .wait:first-child strong, .wait.short:first-child { color: var(--cyan); }
-.wait + .wait { position: relative; padding-left: 74px; }
+.wait + .wait { position: relative; padding-left: 54px; }
 .wait + .wait::before {
   content: '';
   position: absolute;
